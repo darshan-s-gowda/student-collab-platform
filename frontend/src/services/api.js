@@ -12,13 +12,28 @@ API.interceptors.request.use((config) => {
   return config;
 });
 
+API.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      const url = error.config?.url || '';
+      // Avoid clearing session on login/password-check failures
+      if (!url.includes('/auth/login') && !url.includes('/users/profile')) {
+        localStorage.removeItem('userInfo');
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
 export const registerUser = (data) => API.post('/auth/register', data);
 export const loginUser = (data) => API.post('/auth/login', data);
 export const getProfile = () => API.get('/users/profile');
 export const updateProfile = (data) => API.put('/users/profile', data);
+export const deleteAccount = (password) => API.delete('/users/profile', { data: { password } });
 export const getUserById = (id) => API.get(`/users/${id}`);
 export const createProject = (data) => API.post('/projects/create', data);
-export const getProjects = () => API.get('/projects');
+export const getProjects = (params) => API.get('/projects', { params });
 export const getProjectById = (id) => API.get(`/projects/${id}`);
 export const deleteProject = (id) => API.delete(`/projects/${id}`);
 export const updateProject = (id, data) => API.put(`/projects/${id}`, data);

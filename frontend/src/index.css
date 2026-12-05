@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -7,35 +7,35 @@
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
-    @apply bg-surface-950 text-slate-100 font-sans;
+    @apply bg-surface-950 text-slate-100 font-sans antialiased selection:bg-brand-500/30 selection:text-brand-200;
     background-image:
-      radial-gradient(ellipse at 20% 10%, rgba(99,102,241,0.12) 0%, transparent 50%),
-      radial-gradient(ellipse at 80% 80%, rgba(79,70,229,0.08) 0%, transparent 50%);
+      radial-gradient(ellipse 80% 50% at 15% -10%, rgba(20, 184, 166, 0.14) 0%, transparent 55%),
+      radial-gradient(ellipse 60% 45% at 85% 90%, rgba(6, 182, 212, 0.10) 0%, transparent 55%);
     min-height: 100vh;
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply bg-brand-600 hover:bg-brand-700 text-white font-semibold px-5 py-2.5 rounded-xl transition-all duration-200 shadow-lg shadow-brand-900/30 hover:shadow-brand-700/40 hover:-translate-y-0.5 active:translate-y-0;
+    @apply inline-flex items-center justify-center gap-2 bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-500 hover:to-accent-500 text-white font-semibold px-5 py-2.5 rounded-xl transition-all duration-200 shadow-lg shadow-brand-900/40 hover:shadow-brand-500/25 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none;
   }
   .btn-secondary {
-    @apply bg-surface-800 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-5 py-2.5 rounded-xl border border-slate-700 hover:border-slate-600 transition-all duration-200;
+    @apply inline-flex items-center justify-center gap-2 bg-surface-800 hover:bg-surface-700 text-slate-200 font-semibold px-5 py-2.5 rounded-xl border border-slate-700/80 hover:border-brand-500/40 transition-all duration-200 disabled:opacity-50 disabled:pointer-events-none;
   }
   .btn-ghost {
-    @apply text-slate-400 hover:text-slate-200 font-medium px-4 py-2 rounded-lg hover:bg-white/5 transition-all duration-200;
+    @apply text-slate-400 hover:text-slate-100 font-medium px-3.5 py-2 rounded-lg hover:bg-white/5 transition-all duration-200;
   }
   .card {
-    @apply bg-surface-800/60 backdrop-blur-sm border border-slate-700/50 rounded-2xl p-6 transition-all duration-200;
+    @apply bg-surface-800/75 backdrop-blur-md border border-slate-800/90 rounded-2xl p-6 transition-all duration-200;
   }
   .card-hover {
-    @apply card hover:border-brand-500/40 hover:bg-surface-800/80 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-900/20;
+    @apply card hover:border-brand-500/40 hover:bg-surface-800/95 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-900/30;
   }
   .input-field {
-    @apply w-full bg-surface-900/80 border border-slate-700 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500/50 transition-all duration-200;
+    @apply w-full bg-surface-900/90 border border-slate-700/80 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500/60 transition-all duration-200;
   }
   .label {
-    @apply block text-sm font-medium text-slate-400 mb-1.5;
+    @apply block text-sm font-medium text-slate-300 mb-1.5;
   }
   .badge {
     @apply inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium;
@@ -49,19 +49,19 @@
 }
 
 ::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.3); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(99,102,241,0.5); }
+::-webkit-scrollbar-track { background: #070b12; }
+::-webkit-scrollbar-thumb { background: rgba(20, 184, 166, 0.3); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(20, 184, 166, 0.55); }
 
-.glow-indigo { box-shadow: 0 0 40px rgba(99,102,241,0.15); }
+.glow-teal { box-shadow: 0 0 45px rgba(20, 184, 166, 0.14); }
 .text-gradient {
-  background: linear-gradient(135deg, #818cf8, #6366f1, #4f46e5);
+  background: linear-gradient(135deg, #5eead4, #14b8a6, #22d3ee);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 .text-gradient-bright {
-  background: linear-gradient(135deg, #c7d2fe, #a5b4fc, #818cf8);
+  background: linear-gradient(135deg, #ccfbf1, #5eead4, #2dd4bf);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

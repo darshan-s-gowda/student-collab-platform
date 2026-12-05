@@ -4,12 +4,14 @@ import ProjectCard from '../components/ProjectCard';
 import { getProfile, getMyRequests } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
-const StatCard = ({ icon, value, label, color }) => (
-  <div style={{ background: 'linear-gradient(145deg, #0f172a, #1e293b)', border: `1px solid ${color}22`, borderRadius: '16px', padding: '20px 24px', display: 'flex', alignItems: 'center', gap: '16px' }}>
-    <div style={{ fontSize: '1.8rem' }}>{icon}</div>
+const StatCard = ({ icon, value, label, accent }) => (
+  <div className="card flex items-center gap-4 hover:border-brand-500/30">
+    <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-xl border ${accent}`}>
+      {icon}
+    </div>
     <div>
-      <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '1.6rem', fontWeight: 800, color }}>{value}</p>
-      <p style={{ color: '#64748b', fontSize: '0.8rem', fontWeight: 500 }}>{label}</p>
+      <p className="font-display text-2xl font-bold text-white">{value}</p>
+      <p className="text-slate-400 text-xs font-medium">{label}</p>
     </div>
   </div>
 );
@@ -26,96 +28,161 @@ const DashboardPage = () => {
         const [profileRes, reqRes] = await Promise.all([getProfile(), getMyRequests()]);
         setProfile(profileRes.data);
         setMyRequests(reqRes.data);
-      } catch (err) { console.error(err); }
-      finally { setLoading(false); }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
     };
     fetchData();
   }, []);
 
-  const pendingRequests = myRequests.filter(r => r.status === 'pending');
-  const acceptedRequests = myRequests.filter(r => r.status === 'accepted');
+  const pendingRequests = myRequests.filter((r) => r.status === 'pending');
+  const acceptedRequests = myRequests.filter((r) => r.status === 'accepted');
 
-  if (loading) return <div style={{ minHeight: 'calc(100vh - 64px)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>Loading dashboard...</div>;
+  if (loading) {
+    return (
+      <div className="page-container max-w-6xl mx-auto">
+        <div className="animate-pulse space-y-6">
+          <div className="h-10 bg-surface-800 rounded-xl w-64" />
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="card h-24" />
+            ))}
+          </div>
+          <div className="card h-48" />
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div style={{ minHeight: 'calc(100vh - 64px)', background: '#020617', padding: '48px 16px' }}>
-      <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-        {/* Welcome */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', marginBottom: '36px' }}>
-          <div>
-            <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '1.8rem', fontWeight: 800, color: '#f1f5f9', marginBottom: '4px' }}>
-              Welcome back, {user?.name?.split(' ')[0]} 👋
-            </h1>
-            <p style={{ color: '#64748b' }}>{user?.college} · {user?.engineering_branch}</p>
-          </div>
-          <Link to="/create-project"
-            style={{ background: 'linear-gradient(135deg, #4f46e5, #7c3aed)', color: 'white', padding: '12px 24px', borderRadius: '14px', fontWeight: 700, fontSize: '0.95rem', textDecoration: 'none', boxShadow: '0 4px 20px rgba(99,102,241,0.3)' }}>
+    <div className="page-container max-w-6xl mx-auto space-y-10 animate-fade-in">
+      {/* Welcome */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl font-bold text-white">
+            Welcome back, {user?.name?.split(' ')[0]}
+          </h1>
+          <p className="text-slate-400 text-sm mt-1">
+            {user?.college}
+            {user?.engineering_branch ? ` · ${user.engineering_branch}` : ''}
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <Link to="/profile" className="btn-secondary text-sm">
+            Privacy & Profile
+          </Link>
+          <Link to="/create-project" className="btn-primary text-sm">
             + Post New Project
           </Link>
         </div>
-
-        {/* Stats */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', marginBottom: '40px' }}>
-          <StatCard icon="🚀" value={profile?.projectsCreated?.length || 0} label="Projects Created" color="#818cf8" />
-          <StatCard icon="🤝" value={profile?.projectsJoined?.length || 0} label="Projects Joined" color="#34d399" />
-          <StatCard icon="⏳" value={pendingRequests.length} label="Pending Requests" color="#fbbf24" />
-          <StatCard icon="✅" value={acceptedRequests.length} label="Accepted" color="#60a5fa" />
-        </div>
-
-        {/* My Projects */}
-        {profile?.projectsCreated?.length > 0 && (
-          <div style={{ marginBottom: '40px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-              <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '1.2rem', fontWeight: 700, color: '#f1f5f9' }}>My Projects</h2>
-              <Link to="/projects" style={{ color: '#818cf8', fontSize: '0.85rem', fontWeight: 600, textDecoration: 'none' }}>View all →</Link>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
-              {profile.projectsCreated.slice(0, 3).map(p => <ProjectCard key={p._id} project={p} />)}
-            </div>
-          </div>
-        )}
-
-        {/* Request Activity */}
-        {myRequests.length > 0 && (
-          <div>
-            <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '1.2rem', fontWeight: 700, color: '#f1f5f9', marginBottom: '20px' }}>
-              My Collaboration Requests
-            </h2>
-            <div style={{ display: 'grid', gap: '12px' }}>
-              {myRequests.slice(0, 5).map(req => {
-                const sc = { pending: { bg: 'rgba(245,158,11,0.15)', text: '#fbbf24', border: 'rgba(245,158,11,0.3)' }, accepted: { bg: 'rgba(16,185,129,0.15)', text: '#34d399', border: 'rgba(16,185,129,0.3)' }, rejected: { bg: 'rgba(239,68,68,0.15)', text: '#f87171', border: 'rgba(239,68,68,0.3)' } }[req.status];
-                return (
-                  <div key={req._id} style={{ background: 'linear-gradient(145deg, #0f172a, #1e293b)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '14px', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-                    <div>
-                      <p style={{ color: '#f1f5f9', fontWeight: 600, fontSize: '0.9rem', marginBottom: '3px' }}>{req.project_id?.title || 'Unknown Project'}</p>
-                      <p style={{ color: '#64748b', fontSize: '0.78rem' }}>{new Date(req.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
-                    </div>
-                    <span style={{ background: sc.bg, color: sc.text, border: `1px solid ${sc.border}`, padding: '3px 10px', borderRadius: '999px', fontSize: '0.7rem', fontWeight: 700 }}>
-                      {req.status.toUpperCase()}
-                    </span>
-                  </div>
-                );
-              })}
-              {myRequests.length > 5 && (
-                <Link to="/requests" style={{ color: '#818cf8', textAlign: 'center', padding: '12px', fontSize: '0.85rem', fontWeight: 600, textDecoration: 'none' }}>View all requests →</Link>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Empty state */}
-        {!profile?.projectsCreated?.length && !myRequests.length && (
-          <div style={{ textAlign: 'center', padding: '80px 0' }}>
-            <p style={{ fontSize: '3rem', marginBottom: '16px' }}>🌱</p>
-            <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", color: '#94a3b8', fontWeight: 700, marginBottom: '8px' }}>Your journey starts here</h3>
-            <p style={{ color: '#64748b', marginBottom: '28px' }}>Post your first project or browse existing ones to collaborate.</p>
-            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
-              <Link to="/create-project" style={{ background: 'linear-gradient(135deg, #4f46e5, #7c3aed)', color: 'white', padding: '12px 24px', borderRadius: '12px', fontWeight: 700, textDecoration: 'none' }}>Post a Project</Link>
-              <Link to="/projects" style={{ background: 'rgba(255,255,255,0.06)', color: '#cbd5e1', padding: '12px 24px', borderRadius: '12px', fontWeight: 600, textDecoration: 'none', border: '1px solid rgba(255,255,255,0.1)' }}>Browse Projects</Link>
-            </div>
-          </div>
-        )}
       </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          icon="🚀"
+          value={profile?.projectsCreated?.length || 0}
+          label="Projects Created"
+          accent="bg-brand-500/15 border-brand-500/30"
+        />
+        <StatCard
+          icon="🤝"
+          value={profile?.projectsJoined?.length || 0}
+          label="Projects Joined"
+          accent="bg-emerald-500/15 border-emerald-500/30"
+        />
+        <StatCard
+          icon="⏳"
+          value={pendingRequests.length}
+          label="Pending Requests"
+          accent="bg-amber-500/15 border-amber-500/30"
+        />
+        <StatCard
+          icon="✅"
+          value={acceptedRequests.length}
+          label="Accepted"
+          accent="bg-cyan-500/15 border-cyan-500/30"
+        />
+      </div>
+
+      {/* My Projects */}
+      {profile?.projectsCreated?.length > 0 && (
+        <section>
+          <div className="flex items-center justify-between mb-5">
+            <h2 className="font-display text-xl font-bold text-slate-100">My Projects</h2>
+            <Link to="/feed" className="text-brand-400 hover:text-brand-300 text-sm font-semibold">
+              Explore all →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {profile.projectsCreated.slice(0, 3).map((p) => (
+              <ProjectCard key={p._id} project={p} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Request Activity */}
+      {myRequests.length > 0 && (
+        <section>
+          <div className="flex items-center justify-between mb-5">
+            <h2 className="font-display text-xl font-bold text-slate-100">My Collaboration Requests</h2>
+            <Link to="/requests" className="text-brand-400 hover:text-brand-300 text-sm font-semibold">
+              Manage requests →
+            </Link>
+          </div>
+          <div className="grid gap-3">
+            {myRequests.slice(0, 5).map((req) => {
+              const badgeClass =
+                req.status === 'accepted'
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                  : req.status === 'rejected'
+                  ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                  : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+              return (
+                <Link
+                  key={req._id}
+                  to={req.project_id?._id ? `/projects/${req.project_id._id}` : '/requests'}
+                  className="card py-4 px-5 flex items-center justify-between gap-4 hover:border-brand-500/35"
+                >
+                  <div>
+                    <p className="text-slate-100 font-semibold text-sm">
+                      {req.project_id?.title || 'Project'}
+                    </p>
+                    <p className="text-slate-500 text-xs mt-0.5">
+                      {new Date(req.created_at).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })}
+                    </p>
+                  </div>
+                  <span className={`badge border uppercase text-[11px] font-bold ${badgeClass}`}>
+                    {req.status}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Empty state */}
+      {!profile?.projectsCreated?.length && !myRequests.length && (
+        <div className="card text-center py-16">
+          <p className="text-4xl mb-4">🌱</p>
+          <h3 className="font-display text-xl font-bold text-slate-200 mb-2">Your journey starts here</h3>
+          <p className="text-slate-400 text-sm mb-6 max-w-md mx-auto">
+            Post your first project idea or browse open projects to collaborate with peers across campuses.
+          </p>
+          <div className="flex flex-wrap gap-3 justify-center">
+            <Link to="/create-project" className="btn-primary">Post a Project</Link>
+            <Link to="/feed" className="btn-secondary">Browse Projects</Link>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

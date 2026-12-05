@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { getProjectById, getProjectRequests, deleteProject, updateProject } from '../services/api';
+import { getProjectById, getProjectRequests, deleteProject, updateProject, sendRequest } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import SkillTag from '../components/SkillTag';
 import RequestCard from '../components/RequestCard';
@@ -16,6 +16,11 @@ const ProjectDetailsPage = () => {
   const [deleteModal, setDeleteModal] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [editForm, setEditForm] = useState({});
+  const [collabModal, setCollabModal] = useState(false);
+  const [collabMsg, setCollabMsg] = useState('');
+  const [collabSent, setCollabSent] = useState(false);
+  const [collabError, setCollabError] = useState('');
+  const [collabLoading, setCollabLoading] = useState(false);
 
   const fetchProject = async () => {
     try {
@@ -63,6 +68,21 @@ const ProjectDetailsPage = () => {
       await fetchProject();
       setEditModal(false);
     } catch (err) { console.error(err); }
+  };
+
+  const handleSendCollab = async () => {
+    setCollabLoading(true);
+    setCollabError('');
+    try {
+      await sendRequest({ project_id: project._id, message: collabMsg });
+      setCollabSent(true);
+      setCollabModal(false);
+      setCollabMsg('');
+    } catch (err) {
+      setCollabError(err.response?.data?.message || 'Failed to send request');
+    } finally {
+      setCollabLoading(false);
+    }
   };
 
   if (loading) return (
@@ -212,6 +232,20 @@ const ProjectDetailsPage = () => {
               </p>
             </div>
           )}
+
+          {/* Collaborate CTA for non-members */}
+          {user && !isOwner && !isMember && project.status === 'open' && (
+            <div className="card space-y-3">
+              <h3 className="font-display font-semibold text-slate-200">Interested?</h3>
+              <button
+                onClick={() => setCollabModal(true)}
+                disabled={collabSent}
+                className={collabSent ? 'btn-secondary w-full text-emerald-300 border-emerald-500/30' : 'btn-primary w-full'}
+              >
+                {collabSent ? '✓ Request Sent' : 'Request to Collaborate'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -253,6 +287,36 @@ const ProjectDetailsPage = () => {
             <button type="submit" className="btn-primary flex-1">Save Changes</button>
           </div>
         </form>
+      </Modal>
+
+      {/* Collaborate Modal */}
+      <Modal isOpen={collabModal} onClose={() => setCollabModal(false)} title="Request to Collaborate">
+        <div className="space-y-4">
+          <p className="text-sm text-slate-400">
+            Send a request to join <span className="text-slate-100 font-semibold">"{project.title}"</span>.
+          </p>
+          {collabError && (
+            <div className="bg-rose-500/10 border border-rose-500/25 rounded-xl px-4 py-2.5 text-sm text-rose-300">
+              {collabError}
+            </div>
+          )}
+          <div>
+            <label className="label">Message (optional)</label>
+            <textarea
+              className="input-field h-28 resize-none"
+              placeholder="Share your relevant skills and how you'd like to contribute..."
+              maxLength={500}
+              value={collabMsg}
+              onChange={(e) => setCollabMsg(e.target.value)}
+            />
+          </div>
+          <div className="flex gap-3">
+            <button type="button" onClick={() => setCollabModal(false)} className="btn-secondary flex-1">Cancel</button>
+            <button type="button" onClick={handleSendCollab} disabled={collabLoading} className="btn-primary flex-1">
+              {collabLoading ? 'Sending...' : 'Send Request'}
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
   );
